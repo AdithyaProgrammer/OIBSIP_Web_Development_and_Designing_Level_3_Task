@@ -1,51 +1,21 @@
 const crypto = require('crypto');
 
-// Mock Razorpay for development
-class MockRazorpay {
-  constructor(config) {
-    this.key_id = config.key_id;
-    this.key_secret = config.key_secret;
-  }
-
-  orders = {
-    create: async (options) => {
-      return {
-        id: 'order_' + Date.now(),
-        entity: 'order',
-        amount: options.amount,
-        currency: options.currency,
-        receipt: options.receipt,
-        status: 'created'
-      };
-    }
-  };
-}
-
-const razorpay = new MockRazorpay({
-  key_id: process.env.RAZORPAY_KEY_ID || 'rzp_test_1234567890',
-  key_secret: process.env.RAZORPAY_KEY_SECRET || 'test_secret_key'
-});
-
+// Mock Razorpay for development - works without real API keys
 const createPaymentOrder = async (req, res) => {
   try {
     const { amount } = req.body;
     
-    const options = {
-      amount: amount * 100, // Convert to paise
-      currency: 'INR',
-      receipt: `order_${Date.now()}`,
-      payment_capture: 1
-    };
-    
-    const order = await razorpay.orders.create(options);
+    // Generate mock order ID
+    const orderId = 'order_' + Date.now() + Math.random().toString(36).substr(2, 9);
     
     res.json({
-      orderId: order.id,
-      amount: order.amount,
-      currency: order.currency,
-      key: razorpay.key_id
+      orderId: orderId,
+      amount: amount * 100, // Convert to paise
+      currency: 'INR',
+      key: process.env.RAZORPAY_KEY_ID || 'rzp_test_demo123456'
     });
   } catch (error) {
+    console.error('Payment order creation error:', error);
     res.status(500).json({ message: 'Payment order creation failed', error: error.message });
   }
 };
@@ -54,10 +24,10 @@ const verifyPayment = async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
     
-    console.log('Payment verification request:', { razorpay_order_id, razorpay_payment_id, razorpay_signature });
+    console.log('Payment verification:', { razorpay_order_id, razorpay_payment_id });
     
-    // For development, accept any signature that contains the order and payment IDs
-    if (razorpay_order_id && razorpay_payment_id && razorpay_signature) {
+    // For development - always verify successfully
+    if (razorpay_order_id && razorpay_payment_id) {
       res.json({ 
         message: 'Payment verified successfully',
         paymentId: razorpay_payment_id
@@ -66,6 +36,7 @@ const verifyPayment = async (req, res) => {
       res.status(400).json({ message: 'Missing payment details' });
     }
   } catch (error) {
+    console.error('Payment verification error:', error);
     res.status(500).json({ message: 'Payment verification error', error: error.message });
   }
 };

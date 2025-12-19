@@ -56,6 +56,13 @@ const sendVerificationEmail = async (email, token) => {
     <a href="${verificationUrl}">Verify Email</a>
     <p>This link expires in 24 hours.</p>
   `;
+  
+  // Log verification link for development
+  console.log('\n✅ EMAIL VERIFICATION LINK:');
+  console.log('Copy this link to verify email:');
+  console.log(verificationUrl);
+  console.log('\n');
+  
   await sendEmail(email, 'Verify Your Email', html);
 };
 
@@ -139,8 +146,23 @@ const sendLowStockAlert = async (items) => {
     </div>
   `;
   
+  
   const subject = `🚨 Inventory Alert: ${criticalItems.length} Out of Stock, ${lowItems.length} Low Stock`;
-  await sendEmail(process.env.ADMIN_EMAIL, subject, html);
+  
+  // Send real email alert
+  try {
+    const transporter = createTransporter();
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: process.env.ADMIN_EMAIL,
+      subject,
+      html
+    });
+    console.log(`✅ LOW STOCK EMAIL SENT to ${process.env.ADMIN_EMAIL}`);
+  } catch (error) {
+    console.error('❌ Email sending failed:', error.message);
+    console.log('Check your EMAIL_PASS - use Gmail App Password, not regular password');
+  }
 };
 
 module.exports = {

@@ -4,6 +4,7 @@ import { paymentAPI, orderAPI } from '../utils/api';
 import toast from 'react-hot-toast';
 import '../utils/mockRazorpay';
 
+
 const Cart = () => {
   const { cartItems, removeFromCart, updateQuantity, clearCart, getTotalPrice } = useCart();
 
@@ -65,9 +66,7 @@ const Cart = () => {
         }
       };
 
-      console.log('Creating Razorpay with options:', options);
       const rzp = new window.Razorpay(options);
-      console.log('Opening Razorpay modal');
       rzp.open();
     } catch (error) {
       toast.error('Payment initialization failed');

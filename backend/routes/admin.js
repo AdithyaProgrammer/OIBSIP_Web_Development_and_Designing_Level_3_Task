@@ -1,32 +1,31 @@
 const express = require('express');
-const { adminAuth } = require('../middleware/auth');
-const InventoryItem = require('../models/InventoryItem');
+const { auth, adminAuth } = require('../middleware/auth');
 const { sendLowStockAlert } = require('../utils/email');
+const InventoryItem = require('../models/InventoryItem');
 
 const router = express.Router();
 
-// Test email configuration
-router.post('/test-email', adminAuth, async (req, res) => {
+// Test email functionality
+router.post('/test-email', auth, adminAuth, async (req, res) => {
   try {
-    const { sendEmail } = require('../utils/email');
-    await sendEmail(
-      process.env.ADMIN_EMAIL,
-      'Test Email from Pizza App',
-      '<h2>Email Test Successful!</h2><p>Your email configuration is working correctly.</p>'
-    );
-    res.json({ message: 'Test email sent successfully!' });
+    // Create mock low stock items for testing
+    const mockItems = [
+      { name: 'Thin Crust Base', category: 'base', stock: 5, threshold: 10 },
+      { name: 'Tomato Sauce', category: 'sauce', stock: 0, threshold: 8 }
+    ];
+    
+    await sendLowStockAlert(mockItems);
+    res.json({ message: 'Test email sent successfully' });
   } catch (error) {
-    console.error('Email test failed:', error);
     res.status(500).json({ message: 'Email test failed', error: error.message });
   }
 });
 
-// Test low stock alert
-router.post('/test-low-stock-alert', adminAuth, async (req, res) => {
+// Trigger low stock check manually
+router.post('/check-stock', auth, adminAuth, async (req, res) => {
   try {
     const lowStockItems = await InventoryItem.find({
-      $expr: { $lte: ['$stock', '$threshold'] },
-      isActive: true
+      $expr: { $lte: ['$stock', '$threshold'] }
     });
     
     if (lowStockItems.length > 0) {
@@ -39,7 +38,7 @@ router.post('/test-low-stock-alert', adminAuth, async (req, res) => {
       res.json({ message: 'No low stock items found' });
     }
   } catch (error) {
-    res.status(500).json({ message: 'Failed to send alert', error: error.message });
+    res.status(500).json({ message: 'Stock check failed', error: error.message });
   }
 });
 

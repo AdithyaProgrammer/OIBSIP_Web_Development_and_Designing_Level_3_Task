@@ -5,12 +5,12 @@ A full-stack pizza delivery application built with React, Node.js, Express, Mong
 ## Features
 
 ### User Features
-- User registration with email verification
+- User registration (auto-verified for development)
 - Secure login with JWT tokens and refresh tokens
 - Password reset functionality
 - Interactive pizza builder with live price calculation
-- Shopping cart management
-- Razorpay payment integration (test mode)
+- Shopping cart management with auto-redirect to cart
+- Mock Razorpay payment integration (test mode)
 - Real-time order status updates
 - Order history tracking
 
@@ -18,17 +18,19 @@ A full-stack pizza delivery application built with React, Node.js, Express, Mong
 - Admin dashboard for order management
 - Inventory management (CRUD operations)
 - Real-time order status updates
-- Low stock email notifications
+- Automatic low stock email alerts when stock ≤ threshold
 - Order status management with real-time updates to users
+- Hourly cron job for inventory monitoring
 
 ### Technical Features
 - JWT authentication with refresh tokens
 - Real-time updates using Socket.io
-- Email notifications (nodemailer/SendGrid)
-- Background jobs for inventory monitoring
+- Email notifications for low stock alerts
+- Background jobs for inventory monitoring (hourly cron)
 - Responsive design with Tailwind CSS
 - Input validation and error handling
 - Rate limiting for authentication endpoints
+- Automatic stock deduction after orders
 
 ## Tech Stack
 
@@ -146,17 +148,17 @@ pizza-delivery-app/
    JWT_EXPIRE=15m
    JWT_REFRESH_EXPIRE=7d
    
-   # Email Configuration
+   # Email Configuration (Use Gmail App Password)
    EMAIL_SERVICE=gmail
-   EMAIL_USER=your-email@gmail.com
-   EMAIL_PASS=your-app-password
+   EMAIL_USER=vyshu20062005@gmail.com
+   EMAIL_PASS=your_16_character_app_password_here
    
    # Razorpay Test Keys
    RAZORPAY_KEY_ID=rzp_test_your_key_id
    RAZORPAY_KEY_SECRET=your_key_secret
    
-   ADMIN_EMAIL=admin@pizzadelivery.com
-   FRONTEND_URL=http://localhost:3000
+   ADMIN_EMAIL=vyshu20062005@gmail.com
+   FRONTEND_URL=http://localhost:5173
    ```
 
 5. Seed the database:
@@ -224,20 +226,23 @@ npm run seed
    RAZORPAY_KEY_SECRET=your_key_secret
    ```
 
-### Testing Payments
+### Testing Payments (Mock Implementation)
 
-Use these test card details:
-- Card Number: `4111 1111 1111 1111`
-- Expiry: Any future date
-- CVV: Any 3 digits
-- Name: Any name
+The application uses a mock Razorpay implementation for development:
+- Realistic payment popup interface
+- Pre-filled test card details: `4111 1111 1111 1111`
+- Expiry: `12/25`, CVV: `123`
+- Always succeeds for testing purposes
+- No real money transactions
 
 ## Email Configuration
 
-### Gmail Setup
+### Gmail Setup (Required for Low Stock Alerts)
 1. Enable 2-factor authentication on your Gmail account
-2. Generate an app password
-3. Use the app password in the `EMAIL_PASS` environment variable
+2. Go to Google Account Settings → Security → App passwords
+3. Generate app password for "Mail"
+4. Use the 16-character app password in `EMAIL_PASS` environment variable
+5. **Note**: Regular Gmail password won't work for third-party apps
 
 ### SendGrid Setup (Alternative)
 1. Sign up for SendGrid
@@ -286,7 +291,8 @@ The application uses Socket.io for real-time updates:
 
 The application runs scheduled jobs:
 - **Hourly**: Check inventory levels and send low stock alerts
-- **Daily**: Optional sales summary (can be implemented)
+- **After each order**: Immediate stock check and alert if needed
+- **Email alerts**: Sent to admin when stock ≤ threshold value
 
 ## Security Features
 
@@ -350,14 +356,16 @@ The application runs scheduled jobs:
    - Ensure IP whitelist includes your deployment IP
 
 2. **Email Not Sending**
-   - Verify email credentials
-   - Check spam folder
-   - Ensure app password is used for Gmail
+   - Use Gmail App Password (not regular password)
+   - Check spam folder for low stock alerts
+   - Verify EMAIL_USER and ADMIN_EMAIL are correct
+   - Ensure 2FA is enabled on Gmail account
 
-3. **Razorpay Payment Fails**
-   - Verify API keys are correct
-   - Ensure you're using test keys for development
-   - Check browser console for errors
+3. **Payment Issues**
+   - Mock Razorpay popup should appear automatically
+   - Use pre-filled test card details
+   - Payment always succeeds in test mode
+   - Check browser console for JavaScript errors
 
 4. **Real-time Updates Not Working**
    - Check Socket.io connection in browser dev tools

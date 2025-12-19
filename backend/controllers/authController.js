@@ -13,22 +13,11 @@ const register = async (req, res) => {
       return res.status(400).json({ message: 'User already exists' });
     }
     
-    const user = new User({ name, email, password, phone });
+    const user = new User({ name, email, password, phone, isVerified: true });
     await user.save();
     
-    const verificationToken = crypto.randomBytes(32).toString('hex');
-    const token = new Token({
-      userId: user._id,
-      token: verificationToken,
-      type: 'verification',
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
-    });
-    await token.save();
-    
-    await sendVerificationEmail(email, verificationToken);
-    
     res.status(201).json({ 
-      message: 'User registered successfully. Please check your email for verification.' 
+      message: 'User registered successfully. You can now login.' 
     });
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
